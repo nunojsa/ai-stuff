@@ -147,8 +147,7 @@ The helper scripts live in the `scripts/` directory next to this file. Run them 
 ### Gain tables (step 4)
 
 The adrv9104 driver does not load the gain tables as firmware. They are C tables in `<driver-path>/adrv9104-rx-gain-table.h`
-and `<driver-path>/adrv9104-tx-atten-table.h`, generated from the SDK CSVs. `ORxGainTable_*.csv` is not used: the driver
-has no ORx support.
+and `<driver-path>/adrv9104-tx-atten-table.h`, generated from the SDK CSVs.
 
 1. Check the headers against the CSVs:
    `scripts/adrv9104-check-tables.py linux-path/<driver-path> sdk-path/<pkg>/<gain-tables>`

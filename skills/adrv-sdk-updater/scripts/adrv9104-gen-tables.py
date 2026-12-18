@@ -68,26 +68,30 @@ def main():
 
     rx_path = find_csv(gt, 'RxGainTable_[0-9]*.csv')
     rxc_path = find_csv(gt, 'RxGainTable_GainCompensated_*.csv')
+    orx_path = find_csv(gt, 'ORxGainTable_*.csv')
     tx_path = find_csv(gt, 'TxAttenTable_*.csv')
 
-    rx, rxc, tx = (read_csv(p) for p in (rx_path, rxc_path, tx_path))
+    rx, rxc, orx, tx = (read_csv(p) for p in (rx_path, rxc_path, orx_path, tx_path))
     rx_range = contiguous(rx, 'Gain Index', rx_path)
     if contiguous(rxc, 'Gain Index', rxc_path) != rx_range:
         sys.exit('RX and gain compensated RX tables cover different gain indexes')
+    orx_range = contiguous(orx, 'Gain Index', orx_path)
     tx_range = contiguous(tx, 'Tx Atten Index', tx_path)
 
     ctype = 'adi_adrv910x_RxGainTableRow_t'
     write(os.path.join(drv, 'adrv9104-rx-gain-table.h'), '_ADRV9104_RX_GAIN_TABLE_H_',
-          [f'#define ADRV9104_RX_GAIN_TABLE_MAX_GAIN_INDEX {rx_range[1]}', '',
+          [f'#define ADRV9104_RX_GAIN_TABLE_MAX_GAIN_INDEX {rx_range[1]}',
+           f'#define ADRV9104_ORX_GAIN_TABLE_MAX_GAIN_INDEX {orx_range[1]}', '',
            *table(ctype, 'adrv9104_rx_gain_table', [rx_row(r) for r in rx]),
-           *table(ctype, 'adrv9104_rx_gain_table_gain_compensated', [rx_row(r) for r in rxc])])
+           *table(ctype, 'adrv9104_rx_gain_table_gain_compensated', [rx_row(r) for r in rxc]),
+           *table(ctype, 'adrv9104_orx_gain_table', [rx_row(r) for r in orx])])
 
     write(os.path.join(drv, 'adrv9104-tx-atten-table.h'), '_ADRV9104_TX_ATTEN_TABLE_H_',
           [f'#define ADRV9104_TX_ATTEN_TABLE_MIN_INDEX {tx_range[0]}', '',
            *table('adi_adrv910x_TxAttenTableRow_t', 'adrv9104_tx_atten_table',
                   [tx_row(r) for r in tx])])
 
-    for p in (rx_path, rxc_path, tx_path):
+    for p in (rx_path, rxc_path, orx_path, tx_path):
         print('used', os.path.basename(p))
 
 

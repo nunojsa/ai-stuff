@@ -84,7 +84,8 @@ def main():
     for pattern, tname, maxdef in [
             ('RxGainTable_[0-9]*.csv', 'adrv9104_rx_gain_table', 'ADRV9104_RX_GAIN_TABLE_MAX_GAIN_INDEX'),
             ('RxGainTable_GainCompensated_*.csv', 'adrv9104_rx_gain_table_gain_compensated',
-             'ADRV9104_RX_GAIN_TABLE_MAX_GAIN_INDEX')]:
+             'ADRV9104_RX_GAIN_TABLE_MAX_GAIN_INDEX'),
+            ('ORxGainTable_*.csv', 'adrv9104_orx_gain_table', 'ADRV9104_ORX_GAIN_TABLE_MAX_GAIN_INDEX')]:
         path = find_csv(gt, pattern)
         print(f'{os.path.basename(path)} <-> {tname}')
         if tname not in rxt:
